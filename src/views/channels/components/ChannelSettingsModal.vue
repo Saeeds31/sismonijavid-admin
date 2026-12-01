@@ -20,8 +20,13 @@
                         :placeholder="field.placeholder" class="form-control form-control-sm" />
                 </div>
             </div>
-
+            <button @click="save()" class="btn btn-outline-primary refresh-btn">
+                <i class="bi bi-save mx-2"></i>
+                <span>ذخیره</span>
+            </button>
         </div>
+
+
     </div>
 </template>
 
@@ -55,7 +60,7 @@ watch(() => props.channel, (ch) => {
 const credentialFields = computed(() => {
     const map = {
         torob: [], // ترب فقط public key داره، نیازی به credential نیست
-        torob_pay: [
+        torobpay: [
             { key: 'api_key', label: 'API Key', type: 'password' },
             { key: 'merchant_id', label: 'Merchant ID' },
         ],

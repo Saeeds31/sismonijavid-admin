@@ -44,11 +44,11 @@
 
     <!-- دکمه‌ها -->
     <div class="channel-actions">
-      <button @click="$emit('open-settings', channel)" class="btn btn-sm btn-outline-primary">
+      <button v-if="channel.slug.includes('pay')" @click="$emit('open-settings', channel)" class="btn btn-sm btn-outline-primary">
         <i class="bi bi-gear"></i>
         <span>تنظیمات</span>
       </button>
-      <button @click="$emit('open-products', channel)" class="btn btn-sm btn-outline-secondary">
+      <button v-else @click="$emit('open-products', channel)" class="btn btn-sm btn-outline-secondary">
         <i class="bi bi-box-seam"></i>
         <span>محصولات</span>
       </button>
@@ -86,6 +86,7 @@ const typeLabel = computed(() => {
   };
   return map[props.channel.type] || props.channel.type;
 });
+
 </script>
 
 <style scoped>

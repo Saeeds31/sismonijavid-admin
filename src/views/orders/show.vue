@@ -411,10 +411,16 @@
                 </span>
                 <span class="info-value">{{ formatPrice(order?.subtotal) }}</span>
               </div>
-
+              <div class="info-item text-success" v-if="order?.gateway_commission_amount">
+                <span class="info-label">
+                  <i class="bi bi-tag me-1"></i>
+                  کمسیون درگاه
+                </span>
+                <span class="info-value discount-value">+{{ formatPrice(order?.gateway_commission_amount) }}</span>
+              </div>
               <div class="info-item text-success">
                 <span class="info-label">
-                  <i class="fas fa-tag me-1"></i>
+                  <i class="bi bi-tag me-1"></i>
                   تخفیف
                 </span>
                 <span class="info-value discount-value">-{{ formatPrice(order?.discount_amount) }}</span>
