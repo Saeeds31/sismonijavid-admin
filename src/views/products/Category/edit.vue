@@ -150,7 +150,7 @@ const normalizer = (node) => {
   return {
     id: node.id,
     label: node.title,
-    children: node.children
+    children: node.all_children
   }
 }
 let loadInit = ref(false);
