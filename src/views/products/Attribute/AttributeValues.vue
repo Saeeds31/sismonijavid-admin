@@ -50,6 +50,22 @@
                 />
               </div>
 
+              <!-- ✅ فیلد نمایش در فیلتر -->
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="showInFilter"
+                    v-model="form.show_in_filter"
+                  />
+                  <label class="form-check-label" for="showInFilter">
+                    <i class="bi bi-funnel"></i>
+                    نمایش در فیلترها
+                  </label>
+                </div>
+              </div>
+
               <div class="form-actions">
                 <button :disabled="loading" type="submit" class="btn btn-primary flex-fill">
                   <i class="bi bi-save2"></i>
@@ -103,6 +119,7 @@
                       <th v-if="attributeType">
                         {{ attributeType == 'code' ? 'رنگ' : 'تصویر' }}
                       </th>
+                      <th>فیلتر</th>
                       <th>عملیات</th>
                     </tr>
                   </thead>
@@ -122,6 +139,21 @@
                           v-else-if="val.extra_value"
                           class="imageExtra"
                         />
+                      </td>
+                      <td>
+                        <!-- ✅ کلیک روی badge برای تغییر سریع -->
+                        <button
+                          type="button"
+                          class="filter-toggle-badge"
+                          :class="val.show_in_filter ? 'is-active' : 'is-inactive'"
+                          :disabled="togglingId === val.id"
+                          :title="val.show_in_filter ? 'کلیک کنید تا غیرفعال شود' : 'کلیک کنید تا فعال شود'"
+                          @click="toggleFilter(val)"
+                        >
+                          <span v-if="togglingId === val.id" class="spinner-border spinner-border-sm"></span>
+                          <i v-else class="bi" :class="val.show_in_filter ? 'bi-check-circle-fill' : 'bi-x-circle'"></i>
+                          <span>{{ val.show_in_filter ? 'فعال' : 'غیرفعال' }}</span>
+                        </button>
                       </td>
                       <td>
                         <div class="d-flex flex-wrap gap-1">
@@ -150,6 +182,19 @@
                   <div class="value-card-header">
                     <div class="value-id-badge">#{{ val.id }}</div>
                     <div class="value-name">{{ val.value }}</div>
+
+                    <!-- ✅ دکمه toggle فیلتر در موبایل -->
+                    <button
+                      type="button"
+                      class="filter-toggle-badge filter-toggle-sm"
+                      :class="val.show_in_filter ? 'is-active' : 'is-inactive'"
+                      :disabled="togglingId === val.id"
+                      :title="val.show_in_filter ? 'در فیلتر نمایش داده می‌شود' : 'در فیلتر نمایش داده نمی‌شود'"
+                      @click="toggleFilter(val)"
+                    >
+                      <span v-if="togglingId === val.id" class="spinner-border spinner-border-sm"></span>
+                      <i v-else class="bi" :class="val.show_in_filter ? 'bi-funnel-fill' : 'bi-funnel'"></i>
+                    </button>
 
                     <!-- پیش‌نمایش رنگ/تصویر -->
                     <div v-if="attributeType" class="value-preview">
@@ -206,11 +251,13 @@ const errors = reactive({})
 
 const values = ref([]);
 let loading = ref(false);
+const togglingId = ref(null);   // ✅ برای نمایش لودینگ روی دکمه toggle
 
 const form = ref({
   id: null,
   value: "",
-  extra_value: ""
+  extra_value: "",
+  show_in_filter: false,
 });
 
 function finderImage(path) {
@@ -249,6 +296,7 @@ const saveValue = async () => {
   let formData = new FormData();
   formData.append("attribute_id", attributeId)
   formData.append("value", form.value.value)
+  formData.append("show_in_filter", form.value.show_in_filter ? 1 : 0)
   if (attributeType.value) {
     formData.append("extra_value", form.value.extra_value)
   }
@@ -275,18 +323,39 @@ const saveValue = async () => {
   }
 };
 
-const editValue = (val) => {
-  console.log(val);
-  form.value = { ...val };
+/**
+ * ✅ تغییر سریع وضعیت فیلتر با کلیک روی badge
+ */
+const toggleFilter = async (val) => {
+  if (togglingId.value === val.id) return;   // جلوگیری از کلیک تکراری
+  togglingId.value = val.id;
+  try {
+    const { data } = await axios.patch(
+      `/attributes/${attributeId}/values/${val.id}/toggle-filter`
+    );
+    // به‌روزرسانی state بدون رفرش کل لیست
+    const idx = values.value.findIndex(v => v.id === val.id);
+    if (idx !== -1) {
+      values.value[idx].show_in_filter = data.data.show_in_filter;
+    }
+    toast.success(data.message || 'وضعیت فیلتر تغییر کرد ✅');
+  } catch (err) {
+    toast.error(err.response?.data?.message || 'خطا در تغییر وضعیت فیلتر');
+  } finally {
+    togglingId.value = null;
+  }
+};
 
-  // ✅ اسکرول به فرم توی موبایل
+const editValue = (val) => {
+  form.value = { ...val, show_in_filter: !!val.show_in_filter };
+
   if (window.innerWidth < 768) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 };
 
 const resetForm = () => {
-  form.value = { id: null, value: "" };
+  form.value = { id: null, value: "", extra_value: "", show_in_filter: false };
 };
 
 const deleteValue = (id) => {
@@ -374,6 +443,41 @@ onMounted(() => {
   cursor: pointer;
 }
 
+/* ===== سوییچ نمایش در فیلتر ===== */
+.form-check.form-switch {
+  padding-right: 2.5em;
+  padding-left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-check.form-switch .form-check-input {
+  margin-right: -2.5em;
+  margin-left: 0;
+  float: right;
+  cursor: pointer;
+}
+
+.form-check.form-switch .form-check-label {
+  font-weight: 600;
+  color: #2d3436;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.form-check.form-switch .form-check-label i {
+  color: #3b82f6;
+}
+
+.form-check-input:checked {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+}
+
 .form-actions {
   display: flex;
   gap: 8px;
@@ -437,6 +541,51 @@ onMounted(() => {
 .value-cell {
   max-width: 150px;
   word-break: break-word;
+}
+
+/* ===== دکمه toggle فیلتر (کلیک‌پذیر) ===== */
+.filter-toggle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.filter-toggle-badge:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.filter-toggle-badge.is-active {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+}
+
+.filter-toggle-badge.is-active:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+}
+
+.filter-toggle-badge.is-inactive {
+  background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+  color: #4b5563;
+}
+
+.filter-toggle-badge.is-inactive:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+  transform: translateY(-1px);
+}
+
+.filter-toggle-sm {
+  padding: 6px 8px;
+  font-size: 0.75rem;
 }
 
 /* ===== پیش‌نمایش رنگ ===== */
@@ -563,6 +712,10 @@ onMounted(() => {
     padding: 9px 14px;
     font-size: 0.88rem;
   }
+
+  .form-check.form-switch .form-check-label {
+    font-size: 0.85rem;
+  }
 }
 
 /* ========================================= */
@@ -590,6 +743,11 @@ onMounted(() => {
   .value-card-actions .btn {
     font-size: 0.72rem;
     padding: 6px 8px;
+  }
+
+  .filter-toggle-badge {
+    font-size: 0.7rem;
+    padding: 4px 8px;
   }
 }
 
