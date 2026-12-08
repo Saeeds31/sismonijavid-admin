@@ -128,7 +128,7 @@
             <div class="col-md-12 mb-3">
               <label class="form-label">تصویر اصلی</label>
               <VueFileAgent :raw-model-value="oldMainImage" @select="imageLoaded" @beforedelete="imageRemoved"
-                :maxFiles="1" accept=".jpg,.png" theme="grid" deletable sortable />
+                :maxFiles="1" accept=".jpg,.png,.webp" theme="grid" deletable sortable />
               <span v-if="errors.step1.main_image" class="text-danger">{{ errors.step1.main_image[0] }}</span>
             </div>
             <div class="col-md-12 mb-3">
