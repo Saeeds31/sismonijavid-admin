@@ -18,10 +18,7 @@
 
                 <!-- Slug -->
                 <b-col cols="12" md="6">
-                    <b-form-group label="Slug" label-for="slug">
-                        <b-form-input id="slug" v-model="form.slug" placeholder="slug مقاله" />
-                        <small class="text-danger" v-if="errors.slug">{{ errors.slug[0] }}</small>
-                    </b-form-group>
+                    <sluger v-model="form.slug" label="اسلاگ" :error="errors.slug" />
                 </b-col>
                 <b-col cols="12" md="6">
                     <b-form-group label="دسته‌بندی " label-for="category_ids">
@@ -29,7 +26,7 @@
                             :normalizer="normalizer" :options="parentOptions" placeholder="انتخاب دسته‌بندی "
                             :clearable="true" :valueConsistsOf="'ALL'" />
                         <small class="text-danger" v-if="errors.category_ids">{{ errors.category_ids[0]
-                            }}</small>
+                        }}</small>
                     </b-form-group>
                 </b-col>
 
@@ -39,7 +36,7 @@
                     <b-form-group label="مدت زمان مطالعه ">
                         <b-form-input type="number" v-model="form.read_time" placeholder="مثال: 5" />
                         <small class="text-danger" v-if="errors.read_time">{{ errors.read_time[0]
-                            }}</small>
+                        }}</small>
                     </b-form-group>
                 </b-col>
 
@@ -56,7 +53,7 @@
                     <b-form-group label="توضیح کوتاه">
                         <b-form-textarea v-model="form.short_description" rows="2" />
                         <small class="text-danger" v-if="errors.short_description">{{ errors.short_description[0]
-                            }}</small>
+                        }}</small>
                     </b-form-group>
                 </b-col>
 
@@ -65,7 +62,7 @@
                     <b-form-group label="توضیحات کامل">
                         <Editor v-model="form.description" />
                         <small class="text-danger" v-if="errors.description">{{ errors.description[0]
-                            }}</small>
+                        }}</small>
                     </b-form-group>
                 </b-col>
 
@@ -74,7 +71,7 @@
                     <b-form-group label="Meta Title">
                         <b-form-input v-model="form.meta_title" />
                         <small class="text-danger" v-if="errors.meta_title">{{ errors.meta_title[0]
-                            }}</small>
+                        }}</small>
                     </b-form-group>
                 </b-col>
 
@@ -83,7 +80,7 @@
                     <b-form-group label="Meta Description">
                         <b-form-input v-model="form.meta_description" />
                         <small class="text-danger" v-if="errors.meta_description">{{ errors.meta_description[0]
-                            }}</small>
+                        }}</small>
                     </b-form-group>
                 </b-col>
 
@@ -110,6 +107,7 @@ import Treeselect from 'vue3-treeselect'
 import 'vue3-treeselect/dist/vue3-treeselect.css'
 import Editor from '@/components/shared/editor.vue';
 import { displayError } from '@/composable/useError'
+import sluger from '@/components/shared/sluger.vue'
 import { useAdmin } from '@/stores/modules/admin';
 const store = useAdmin();
 const checkPermission = store.checkPermission;

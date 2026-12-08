@@ -14,10 +14,9 @@
       </b-form-group>
 
       <!-- Slug -->
-      <b-form-group label="Slug" label-for="slug" class="col-md-6" >
-        <b-form-input id="slug" v-model="form.slug" placeholder="slug دسته‌بندی"></b-form-input>
-        <small class="text-danger" v-if="errors.slug">{{ errors.slug[0] }}</small>
-      </b-form-group>
+      <div class="col-md-6">
+        <sluger v-model="form.slug" label="اسلاگ" :error="errors.slug" />
+      </div>
 
       <!-- Parent -->
       <b-form-group label="دسته‌بندی والد" label-for="parent_id" class="col-md-6">
@@ -59,6 +58,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import axios from 'axios'
+import sluger from '@/components/shared/sluger.vue'
 import { toast } from 'vue3-toastify'
 import 'vue3-toastify/dist/index.css'
 import Treeselect from 'vue3-treeselect'

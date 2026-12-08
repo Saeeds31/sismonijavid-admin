@@ -107,10 +107,9 @@
           </div>
 
           <div class="border-box">
+
             <div class="col-md-12 mb-3">
-              <label class="form-label">اسلاگ محصول</label>
-              <input v-model="form.slug" type="text" class="form-control" />
-              <span v-if="errors.step1.slug" class="text-danger">{{ errors.step1.slug[0] }}</span>
+              <sluger v-model="form.slug" label="اسلاگ" :error="errors.step1.slug" />
             </div>
             <div class="col-md-12 mb-3">
               <label class="form-label">آستانه کم بود موجودی</label>
@@ -360,6 +359,7 @@ import Editor from '@/components/shared/Editor.vue'
 import axios from 'axios'
 import { toast } from 'vue3-toastify'
 import 'vue3-toastify/dist/index.css'
+import sluger from '@/components/shared/sluger.vue'
 import { useAdmin } from '@/stores/modules/admin'
 
 const store = useAdmin()

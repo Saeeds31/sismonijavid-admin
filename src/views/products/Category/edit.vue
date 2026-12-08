@@ -18,10 +18,7 @@
 
         <!-- Slug -->
         <b-col cols="12" md="6">
-          <b-form-group label="Slug" label-for="slug">
-            <b-form-input id="slug" v-model="form.slug" />
-            <small v-if="errors.slug" class="text-danger">{{ errors.slug[0] }}</small>
-          </b-form-group>
+          <sluger v-model="form.slug" label="اسلاگ" :error="errors.slug" />
         </b-col>
 
         <!-- Main Image -->
@@ -120,6 +117,7 @@ import Treeselect from 'vue3-treeselect'
 // import the styles
 import 'vue3-treeselect/dist/vue3-treeselect.css'
 import Editor from '@/components/shared/Editor.vue'
+import sluger from '@/components/shared/sluger.vue'
 import { useRoute } from 'vue-router'
 import { useAdmin } from '@/stores/modules/admin';
 const store = useAdmin();

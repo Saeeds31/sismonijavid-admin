@@ -104,9 +104,7 @@
 
               <div class="border-box">
                 <div class="col-md-12 mb-3">
-                  <label class="form-label">اسلاگ محصول</label>
-                  <input v-model="form.slug" type="text" class="form-control" />
-                  <span v-if="errors.step1.slug" class="text-danger">{{ errors.step1.slug[0] }}</span>
+                  <sluger v-model="form.slug" label="اسلاگ" :error="errors.step1.slug" />
                 </div>
                 <div class="col-md-12 mb-3">
                   <label class="form-label">آستانه کم بود موجودی</label>
@@ -354,6 +352,7 @@ import Editor from '@/components/shared/Editor.vue'
 import { toast } from 'vue3-toastify'
 import axios from 'axios'
 import { useRoute } from 'vue-router'
+import sluger from '@/components/shared/sluger.vue'
 import { useAdmin } from '@/stores/modules/admin'
 
 const store = useAdmin()
@@ -378,7 +377,7 @@ const steps = ref([
 const form = ref({
   title: '',
   slug: '',
-  low_stock_threshold:'',
+  low_stock_threshold: '',
   images: [],
   description: '',
   categories: [],
@@ -693,16 +692,18 @@ function imagesLoaded(files) {
   form.value.images = files.map((f) => f.file)
 }
 function imageDeleted(fileRecord, removeFn) {
+  let adddress = 'https://api.sismonijavid.ir/storage_public/'
+  let finded = product.value.images.find((img) => adddress + img.path == fileRecord.urlValue)
   // اگه عکس از تصاویر قدیمی (دارای id) بود، برای حذف سمت سرور علامت بزن
-  if (fileRecord.id) {
-    deletedImages.value.push(fileRecord.id)
+  if (finded) {
+    deletedImages.value.push(finded.id)
   } else {
     // عکس تازه‌آپلودشده‌ای که هنوز سیو نشده، فقط از لیست ارسال خارج می‌شه
     form.value.images = form.value.images.filter((f) => f !== fileRecord.file)
   }
-  removeFn()
+  if (removeFn)
+    removeFn()
 }
-
 // آپلودر تصویر اصلی (تکی)
 function imageLoaded(files) {
   form.value.main_image = files?.[0]?.file ?? ''
@@ -724,7 +725,8 @@ function onMainVideoChange() {
 function mainVideoRemoved(_, removeFn) {
   mainVideoChanged.value = true
   form.value.video = ''
-  removeFn()
+  if (removeFn)
+    removeFn()
 }
 
 async function saveStep1() {
