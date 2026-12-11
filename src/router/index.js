@@ -146,7 +146,7 @@ const routes = [
     name: "products-LowStockPage",
     component: () => import("@/views/products/Product/LowStockPage.vue"),
   },
-  
+
   {
     path: "/products/create",
     name: "products-create",
@@ -444,6 +444,32 @@ const routes = [
     name: "orders-print",
     component: () => import("@/views/orders/print.vue"),
   },
+  // resources/js/router/index.js
+  {
+    path: "/discount-campaigns",
+    name: "discount-campaigns.index",
+    component: () => import("@/views/discount-campaigns/index.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/discount-campaigns/create",
+    name: "discount-campaigns.create",
+    component: () => import("@/views/discount-campaigns/create.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/discount-campaigns/:id/edit",
+    name: "discount-campaigns.edit",
+    component: () => import("@/views/discount-campaigns/edit.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/discount-campaigns/:id/report",
+    name: "discount-campaigns.report",
+    component: () => import("@/views/discount-campaigns/report.vue"),
+    meta: { requiresAuth: true },
+  },
+  { path: '/discount-campaigns/compare', component: () => import('@/views/discount-campaigns/compare.vue') },
   { path: "/:pathMatch(.*)*", redirect: "/dashboard" },
 ];
 const router = createRouter({

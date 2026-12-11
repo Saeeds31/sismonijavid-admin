@@ -88,6 +88,11 @@
                 فعال
               </b-form-checkbox>
             </b-form-group>
+            <b-form-group label="استفاده همزمان" label-for="with_product_discount">
+              <b-form-checkbox id="with_product_discount" v-model="form.with_product_discount" :true-value="1" :false-value="0">
+                استفاده همزمان با تخفیف های محصول
+              </b-form-checkbox>
+            </b-form-group>
           </b-col>
         </b-row>
 
@@ -101,7 +106,7 @@
 
 <script setup>
 import moment from 'moment-jalaali';
-import { reactive,ref } from 'vue'
+import { reactive, ref } from 'vue'
 import axios from 'axios'
 import { toast } from 'vue3-toastify'
 import 'vue3-toastify/dist/index.css'
@@ -122,6 +127,7 @@ const form = reactive({
   start_date: '',
   end_date: '',
   status: 1,
+  with_product_discount:1,
 })
 
 const errors = reactive({})

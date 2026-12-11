@@ -56,11 +56,19 @@
                                 فعال
                             </b-form-checkbox>
                         </b-form-group>
+                        <b-form-group label="استفاده همزمان" label-for="with_product_discount">
+                            <b-form-checkbox id="with_product_discount" v-model="form.with_product_discount"
+                                :true-value="1" :false-value="0">
+                                استفاده همزمان با تخفیف های محصول
+
+                            </b-form-checkbox>
+                        </b-form-group>
+
                     </b-col>
                 </b-row>
 
                 <div class="mt-3">
-                    <b-button  :disabled="loading"  type="submit" variant="primary">ویرایش کوپن</b-button>
+                    <b-button :disabled="loading" type="submit" variant="primary">ویرایش کوپن</b-button>
                 </div>
             </b-form>
         </b-card>
@@ -68,7 +76,7 @@
 </template>
 
 <script setup>
-import { reactive, onMounted ,ref} from 'vue'
+import { reactive, onMounted, ref } from 'vue'
 import axios from 'axios'
 import { toast } from 'vue3-toastify'
 import 'vue3-toastify/dist/index.css'
@@ -91,6 +99,7 @@ const form = reactive({
     start_date: '',
     end_date: '',
     status: 1,
+    with_product_discount: 1,
 })
 let loading = ref(false);
 
@@ -113,6 +122,8 @@ onMounted(async () => {
         const res = await axios.get(`/coupons/${route.params.id}`)
         Object.assign(form, res.data.data)
         form.status = Number(res.data.data.status)
+        form.with_product_discount = Number(res.data.data.with_product_discount)
+
     } catch (err) {
         toast.error('خطا در دریافت اطلاعات کوپن ❌')
     }
@@ -124,7 +135,7 @@ const handleSubmit = async () => {
     let formData = new FormData();
     formData.append("_method", "PUT")
     for (const key in form) {
-        formData.append(key, key == 'status' ? Number(form[key]) : form[key] ?? '')
+        formData.append(key, key == 'status' || key == 'with_product_discount' ? Number(form[key]) : form[key] ?? '')
     }
     try {
         await axios.post(`/coupons/${route.params.id}`, formData)

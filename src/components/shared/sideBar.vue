@@ -288,6 +288,27 @@ const menuItems = ref([
     ],
   },
   {
+    name: "کمپین‌های تخفیفی",
+    permissions: ['discountcampaign_view'],
+    icon: "bi-megaphone-fill",
+    children: [
+      {
+        name: "لیست کمپین‌ها",
+        permissions: ['discountcampaign_view'],
+        link: "/discount-campaigns",
+        icon: "bi-list-ul"
+      },
+      {
+        name: "ایجاد کمپین",
+        permissions: ['discountcampaign_store'],
+        link: "/discount-campaigns/create",
+        icon: "bi-plus-square"
+      },
+      { name: "مقایسه کمپین‌ها", permissions: ['discountcampaign_view'], link: "/discount-campaigns/compare", icon: "bi-bar-chart-line" },
+
+    ],
+  },
+  {
     name: "مکان‌ها",
     permissions: ['city_view', 'province_view'],
     icon: "bi-building",
