@@ -1,5 +1,5 @@
 <template>
-  <div class="container mt-4" v-if="checkPermission(['discountcampaign_edit'])">
+  <div class="container mt-4" v-if="checkPermission(['discountcampaign_update'])">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <h3 class="p-2 mb-0">
         <i class="bi bi-pen"></i> ویرایش کمپین
@@ -22,17 +22,7 @@
               <b-form-input v-model="form.title" />
             </b-form-group>
           </b-col>
-          <b-col cols="6" md="3">
-            <b-form-group label="تاریخ شروع">
-              <b-form-input type="datetime-local" v-model="form.start_at" />
-            </b-form-group>
-          </b-col>
-          <b-col cols="6" md="3">
-            <b-form-group label="تاریخ پایان">
-              <b-form-input type="datetime-local" v-model="form.end_at" />
-            </b-form-group>
-          </b-col>
-          <b-col cols="12" md="3">
+          <b-col cols="12" md="6">
             <b-form-group label="وضعیت">
               <select v-model="form.status" class="form-select">
                 <option value="draft">پیش‌نویس</option>
@@ -43,6 +33,19 @@
               </select>
             </b-form-group>
           </b-col>
+          <b-col cols="6" md="3">
+            <b-form-group label="تاریخ شروع">
+              <date-picker type="datetime" display-format="jYYYY/jMM/jDD HH:mm" placeholder="از تاریخ"
+                format="YYYY-MM-DD HH:mm" v-model="form.start_at"></date-picker>
+            </b-form-group>
+          </b-col>
+          <b-col cols="6" md="3">
+            <b-form-group label="تاریخ پایان">
+              <date-picker type="datetime" display-format="jYYYY/jMM/jDD HH:mm" placeholder="تا تاریخ"
+                format="YYYY-MM-DD HH:mm" v-model="form.end_at"></date-picker>
+            </b-form-group>
+          </b-col>
+
           <b-col cols="12" md="3">
             <b-form-group label="اعمال روی تنوع‌ها">
               <b-form-checkbox v-model="form.apply_to_variants" switch>
@@ -50,9 +53,9 @@
               </b-form-checkbox>
             </b-form-group>
           </b-col>
-          <b-col cols="12" md="6">
+          <b-col cols="12" md="12">
             <b-form-group label="توضیحات">
-              <b-form-textarea v-model="form.description" rows="2" />
+              <Editor v-model="form.description" rows="2" />
             </b-form-group>
           </b-col>
         </b-row>
@@ -143,6 +146,7 @@ import { useAdmin } from '@/stores/modules/admin'
 import ProductRow from './components/ProductRow.vue'
 import ProductPickerModal from './components/ProductPickerModal.vue'
 import CategoryPickerModal from './components/CategoryPickerModal.vue'
+import Editor from '@/components/shared/Editor.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -294,12 +298,6 @@ async function saveDiscounts() {
 
   saving.value = true
   try {
-    await axios.patch(`/discount-campaigns/${campaignId}/bulk-discount`, {
-      product_ids: changed.map(p => p.id),
-      discount_type: changed[0].discount_type,
-      discount_value: changed[0].discount_value,
-    })
-    // برای سادگی، همه رو یکسان فرض نکن — تک‌تک بفرست اگه مقادیر متفاوت‌اند
     for (const p of changed) {
       await axios.patch(`/discount-campaigns/${campaignId}/products/${p.id}`, {
         discount_type: p.discount_type,
@@ -316,7 +314,6 @@ async function saveDiscounts() {
     saving.value = false
   }
 }
-
 function toLocalInput(d) {
   if (!d) return ''
   const date = new Date(d)
@@ -335,7 +332,7 @@ onMounted(async () => {
     form.status = c.status
     form.apply_to_variants = !!c.apply_to_variants
 
-    products.value = (c.discountcampaign_products || []).map(cp => ({
+    products.value = (c.campaign_products || []).map(cp => ({
       id: cp.product.id,
       title: cp.product.title,
       price: cp.product.price,
