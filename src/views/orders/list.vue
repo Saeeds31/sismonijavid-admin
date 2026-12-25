@@ -473,6 +473,8 @@ function findGateWayName(gateway_transactions) {
     zarinpal: 'زرین پال',
     zibal: 'زیبال',
     torobpay: 'ترب پی',
+    digipay: 'دیجی پی',
+    
     zarinpal: 'اسنپ پی',
   }
   let finded = gateway_transactions.find(i => i.status == "paid")

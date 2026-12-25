@@ -51,7 +51,7 @@
             <span class="info-value">
               <span class="value-text">{{ getAddressText(order?.address) }} <span><b> -کدپستی: </b>{{
                 order?.address?.postal_code
-                  }}</span>
+              }}</span>
                 <span><b> -شماره تماس: </b>{{
                   order?.address?.phone
                 }}</span>
@@ -675,7 +675,8 @@ import Modal from '@/components/shared/modal.vue'
 function findGateWayName(gateway_transactions) {
   let names = {
     parsian: 'پارسیان',
-    zarinpal: 'زرین پال',
+    zarinpal: 'زرین پال', torobpay: 'ترب پی',
+    digipay: 'دیجی پی',
   }
   let finded = gateway_transactions.find(i => i.status == "paid")
   if (finded)

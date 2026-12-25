@@ -121,13 +121,13 @@
                         {{ paymentStatusText(order.payment_status) }}
                       </span>
                     </td>
-                    <td>{{ paymentMethodText(order.payment_method) }}</td>
                     <td>
                       <span v-if="order.shipping_tracking_code" class="tracking-code">
                         {{ order.shipping_tracking_code }}
                       </span>
                       <span v-else class="text-muted">-</span>
                     </td>
+                    <td>{{ paymentMethodText(order.payment_method) }}</td>
                     <td>{{ new Date(order.updated_at).toLocaleDateString('fa') }}</td>
                     <td>{{
                       order.gateway_transactions && order.gateway_transactions.length ?
@@ -522,6 +522,7 @@ function findGateWayName(gateway_transactions) {
     zarinpal: 'زرین پال',
     zibal: 'زیبال',
     torobpay: 'ترب پی',
+    digipay: 'دیجی پی',
     zarinpal: 'اسنپ پی',
   }
   if (gateway_transactions.length == 1)

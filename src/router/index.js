@@ -469,7 +469,21 @@ const routes = [
     component: () => import("@/views/discount-campaigns/report.vue"),
     meta: { requiresAuth: true },
   },
-  { path: '/discount-campaigns/compare', component: () => import('@/views/discount-campaigns/compare.vue') },
+  {
+    path: "/products/quick-create",
+    name: "product-quick-create",
+    component: () => import("@/views/products/Product/QuickProductCreate.vue"),
+  },
+  {
+    path: "/products/create-ai",
+    name: "product-create-ai",
+    component: () => import("@/views/products/Product/ProductCreateAI.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/discount-campaigns/compare",
+    component: () => import("@/views/discount-campaigns/compare.vue"),
+  },
   { path: "/:pathMatch(.*)*", redirect: "/dashboard" },
 ];
 const router = createRouter({
